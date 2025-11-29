@@ -1,0 +1,28 @@
+server:
+  http:
+    addr: :8000
+    timeout: 1s
+
+data:
+  database:
+    driver: mysql
+    source: root:root@tcp(db:3306)/social_contact?charset=utf8mb4&parseTime=True&loc=Local
+  redis:
+    addr: redis:6379
+    password: ""
+    db: 0
+    read_timeout: 0.2s
+    write_timeout: 0.2s
+
+auth:
+  jwt_secret: "docker_secret"
+  expire_duration: "24h"
+
+log:
+  level: info
+  encoding: json
+
+tracebuddy:
+  enable: true
+  postgres_dsn: "postgres://tracebuddy:tracebuddy@tracebuddy-pg:5432/tracebuddy?sslmode=disable"
+  buffer_size: 1000

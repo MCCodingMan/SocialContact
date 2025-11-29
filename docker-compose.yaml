@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      tracebuddy-pg:
+        condition: service_started
+    command: ["/bin/sh","-c","sleep 6; ./socialcontact"]
+    volumes:
+      - ./configs/config.docker.yaml:/root/configs/config.yaml
+    environment:
+      - GIN_MODE=release
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: social_contact
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  tracebuddy-pg:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: tracebuddy
+      POSTGRES_PASSWORD: tracebuddy
+      POSTGRES_DB: tracebuddy
+    ports:
+      - "5432:5432"
+    volumes:
+      - tb_pg_data:/var/lib/postgresql/data
+      - ./tracebuddy/migrations:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  db_data:
+  tb_pg_data:

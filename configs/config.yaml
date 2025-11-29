@@ -1,0 +1,28 @@
+server:
+  http:
+    addr: :8080
+    timeout: 1s
+
+data:
+  database:
+    driver: sqlite
+    source: social_contact.db
+  redis:
+    addr: 127.0.0.1:6379
+    password: ""
+    db: 0
+    read_timeout: 0.2s
+    write_timeout: 0.2s
+
+auth:
+  jwt_secret: "secret"
+  expire_duration: "24h"
+
+log:
+  level: info
+  encoding: json
+
+tracebuddy:
+  enable: true
+  postgres_dsn: "postgres://tracebuddy:tracebuddy@localhost:5432/tracebuddy?sslmode=disable"
+  buffer_size: 1000
